@@ -1,11 +1,18 @@
 {
+    "$schema": "https://openapi.vercel.sh/vercel.json",
     "services": {
-        "frontend": {
-            "root": "frontend/"
-        },
         "backend": {
             "root": "backend/",
             "entrypoint": "app:app"
+        },
+        "frontend": {
+            "root": "frontend/",
+            "rewrites": [
+                {
+                    "source": "/(.*)",
+                    "destination": "/index.html"
+                }
+            ]
         }
     },
     "rewrites": [

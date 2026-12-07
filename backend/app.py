@@ -2,6 +2,7 @@
 from flask import Flask
 from flask_cors import CORS
 from sqlalchemy import text
+
 from config import Config
 from extensions import db, jwt, bcrypt
 
@@ -27,7 +28,8 @@ def _ensure_attendance_status_enum():
             db.session.execute(
                 text(
                     "ALTER TABLE attendance MODIFY COLUMN status "
-                    "ENUM('present', 'absent', 'leave', 'od', 'wellness') NOT NULL"
+                    "ENUM('present', 'absent', 'leave', 'od', 'wellness') "
+                    "NOT NULL"
                 )
             )
             db.session.commit()
@@ -69,6 +71,10 @@ def create_app():
     return app
 
 
+# Vercel WSGI entry point
+app = create_app()
+
+
+# Local development
 if __name__ == "__main__":
-    app = create_app()
     app.run(debug=True, port=5000)

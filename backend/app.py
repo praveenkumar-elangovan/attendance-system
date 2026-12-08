@@ -38,6 +38,7 @@ def _ensure_attendance_status_enum():
 def create_app():
 
     app = Flask(__name__)
+    app.url_map.strict_slashes = False
 
     # Configuration
     app.config.from_object(Config)

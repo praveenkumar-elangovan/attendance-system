@@ -60,8 +60,9 @@ def register():
 
     # Registration authorization check
     secret = request.headers.get("X-Registration-Key")
+    expected_secret = os.getenv("REGISTRATION_SECRET")
 
-    if not secret or secret != os.getenv("REGISTRATION_SECRET"):
+    if not secret or not expected_secret or secret != expected_secret:
         return jsonify({
             "message": "Unauthorized registration"
         }), 403
@@ -70,6 +71,7 @@ def register():
 
     email = (data.get("email") or "").strip().lower()
     password = data.get("password") or ""
+    role = (data.get("role") or "staff").strip().lower()
 
     if not email or "@" not in email:
         return jsonify({
@@ -81,6 +83,11 @@ def register():
             "message": "Password must be at least 6 characters"
         }), 400
 
+    if role not in ("staff", "hod"):
+        return jsonify({
+            "message": "Invalid role"
+        }), 400
+
     existing_user = User.query.filter_by(email=email).first()
 
     if existing_user:
@@ -88,14 +95,14 @@ def register():
             "message": "Email already exists"
         }), 409
 
-    user = User(email=email, role="staff")
+    user = User(email=email, role=role)
     user.set_password(password)
 
     db.session.add(user)
     db.session.commit()
 
     return jsonify({
-        "message": "Staff registered successfully",
+        "message": f"{role.capitalize()} registered successfully",
         "user_id": user.id,
         "email": user.email,
         "role": user.role
